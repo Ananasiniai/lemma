@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" data-scheme="light">
+<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)" data-scheme="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,6 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="lib/katex/katex.min.css">
 <style>
 /* Plan: an exercise sheet typeset in Latin Modern, the face of every LaTeX paper, so words and maths speak in one voice. Colour is TU Delft's: white, black and one cyan, used for the pen strokes and the one action that matters. The headline alone is set in Latin Modern's light display cut, letter-spaced, over a thick and thin rule. One column, phone first, */
@@ -295,6 +296,14 @@ textarea:focus{outline:none;border-bottom-color:var(--pen);box-shadow:0 1px 0 va
     <p class="quiet">Pick by how hard the exercise is. When unsure, go one up.</p>
     <div class="models" id="models" role="radiogroup" aria-labelledby="settings-title">
     </div>
+    <div class="lookbox" id="lookbox">
+      <h3 id="look-title">Appearance</h3>
+      <div class="seg" role="radiogroup" aria-labelledby="look-title">
+        <label class="seg-opt"><input type="radio" name="look" id="look-auto" value="auto"><span>Auto</span></label>
+        <label class="seg-opt"><input type="radio" name="look" id="look-light" value="light"><span>Light</span></label>
+        <label class="seg-opt"><input type="radio" name="look" id="look-dark" value="dark"><span>Dark</span></label>
+      </div>
+    </div>
     <div class="keybox">
       <h3 id="key-title">API key</h3>
       <input class="key" id="key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Paste your Claude API key" aria-labelledby="key-title" aria-describedby="key-note">
@@ -326,8 +335,9 @@ textarea:focus{outline:none;border-bottom-color:var(--pen);box-shadow:0 1px 0 va
 <style>
 .key-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;background:none;text-align:left;cursor:pointer}
 .key-notice span:last-child{flex:none;font-size:21px;line-height:1;color:var(--pen)}
-.keybox{display:flex;flex-direction:column;gap:8px}
-.keybox h3{font:700 19px/1.3 var(--serif)}
+.keybox,.lookbox{display:flex;flex-direction:column;gap:8px}
+.keybox h3,.lookbox h3{font:700 19px/1.3 var(--serif)}
+.lookbox .seg{align-self:flex-start}
 .key{display:block;width:100%;padding:11px 12px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);font:16px/1.3 var(--mono);-webkit-text-security:disc}
 .key::placeholder{font:italic 17px/1.25 var(--serif);color:var(--pencil);opacity:1}
 .key:focus{outline:none;border-color:var(--pen);box-shadow:0 0 0 1px var(--pen)}

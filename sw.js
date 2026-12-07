@@ -2,13 +2,16 @@
    Everything the app is made of is fetched once and kept under one version name, so the app opens at once and without a connection.
    A new version is fetched whole in the background and takes over the next time the app is opened.
    Requests to Claude's API go straight to the network and are never touched or kept here. */
-const VERSION = 'a316acf9eb91';
+const VERSION = '8b52665050f4';
 const CACHE = 'lemma-' + VERSION;
 const FILES = [
   "./",
   "app.js",
+  "icons/apple-touch-icon-light.png",
   "icons/apple-touch-icon.png",
+  "icons/icon-192-light.png",
   "icons/icon-192.png",
+  "icons/icon-512-light.png",
   "icons/icon-512.png",
   "lib/katex/fonts/KaTeX_AMS-Regular.woff2",
   "lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
@@ -38,8 +41,11 @@ const FILES = [
   "lib/lm/LM-regular.woff",
   "lib/marked.umd.js",
   "lib/purify.min.js",
+  "light.html",
+  "manifest-light.webmanifest",
   "manifest.webmanifest",
-  "runtime.js"
+  "runtime.js",
+  "theme.js"
 ];
 
 self.addEventListener('install', event => {
@@ -70,7 +76,7 @@ self.addEventListener('fetch', event => {
   if (new URL(req.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req.mode === 'navigate' ? './' : req, { ignoreSearch: true });
+    const hit = (await cache.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? await cache.match('./') : undefined);
     return hit || fetch(req);
   })());
 });

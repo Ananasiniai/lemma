@@ -1366,12 +1366,24 @@ function paintKey() {
 function openSettings(toKey) {
   if (keys) $('key').value = keys.get();
   paintKey();
+  paintLook();
   $('settings').hidden = false;
   if (toKey) {
     try { $('key').scrollIntoView({ block: 'center' }); } catch (e) { /* older browsers */ }
     $('key').focus();
   }
 }
+
+/* ---- appearance: theme.js applies the stored choice before the page is drawn; this is the switch for it ---- */
+const looks = window.lemmaTheme || null;
+const LOOKS = ['auto', 'light', 'dark'];
+function paintLook() {
+  $('lookbox').hidden = !looks;
+  const now = looks ? looks.get() : 'auto';
+  LOOKS.forEach(t => { $('look-' + t).checked = t === now; });
+}
+LOOKS.forEach(t => { $('look-' + t).addEventListener('change', () => { if (looks && $('look-' + t).checked) looks.set(t); }); });
+paintLook();
 
 $('key').addEventListener('input', () => { if (keys) { keys.set($('key').value); paintKey(); } });
 $('key').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('key').blur(); } });
