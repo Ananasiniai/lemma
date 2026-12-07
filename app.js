@@ -73,7 +73,11 @@ const FOLLOWUPS = [
 /* Each "use" line is set a level below what the published maths scores would allow, since no test has measured these models on textbook exercises read from photos.
    Effort notes: Opus 5.5 at High used about 1.35 to 1.4 times the tokens of Medium and took about a third longer in published coding tests;
    Fable 5.2 used 44,000 tokens per task at Medium against 99,000 at High on CursorBench. */
+/* Sonnet 5.5's effort notes carry no figures: no published test compares its token use at Medium and High. */
 const MODELS = [
+  { id: 'sonnet', api: 'claude-sonnet-5-5', tier: 'default', name: 'Sonnet 5.5',
+    use: 'Use for routine practice: drills, short exercises, quick questions about a concept. The cheapest of the three.',
+    effort: { medium: 'Thinks less before it answers. Quicker and cheaper than High.', high: 'Thinks longer and checks more before it answers. The safer setting.' } },
   { id: 'opus', api: 'claude-opus-5-5', tier: 'complex', name: 'Opus 5.5',
     use: 'Use for everyday exercises: calculus, linear algebra, geometry, mechanics, electromagnetism.',
     effort: { medium: 'About a quarter lighter and quicker than High.', high: 'Thinks longer and checks more before it answers. The safer setting.' } },
@@ -84,6 +88,7 @@ const MODELS = [
 const EFFORTS = [{ id: 'medium', name: 'Medium' }, { id: 'high', name: 'High' }];
 const EFFORT_BY_ID = Object.fromEntries(EFFORTS.map(e => [e.id, e]));
 const DEFAULT_EFFORT = 'high';
+const DEFAULT_MODEL = 'opus';
 const MODEL_BY_ID = Object.fromEntries(MODELS.map(m => [m.id, m]));
 const TIER_CLASS = { quick: 'A Haiku-class model', default: 'A Sonnet-class model', complex: 'An Opus-class model' };
 
@@ -125,8 +130,8 @@ const OPEN_KEY = 'lemma.open';
 const MAX_LIBRARY = 20;
 const ASSET_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const defaultEfforts = () => Object.fromEntries(MODELS.map(m => [m.id, DEFAULT_EFFORT]));
-const book = { profile: { model: MODELS[0].id, effort: defaultEfforts(), updatedAt: 0 }, library: [], gone: [], trash: [] };   // gone: exercises dropped here whose database copy may still exist; trash: their photo files still to delete
-const currentModel = () => MODEL_BY_ID[book.profile.model] || MODELS[0];
+const book = { profile: { model: DEFAULT_MODEL, effort: defaultEfforts(), updatedAt: 0 }, library: [], gone: [], trash: [] };   // gone: exercises dropped here whose database copy may still exist; trash: their photo files still to delete
+const currentModel = () => MODEL_BY_ID[book.profile.model] || MODEL_BY_ID[DEFAULT_MODEL];
 const effortOf = m => (EFFORT_BY_ID[book.profile.effort[m.id]] ? book.profile.effort[m.id] : DEFAULT_EFFORT);
 
 /* A stored choice counts only if the student made it (updatedAt set) and the model is still offered. */
@@ -967,8 +972,8 @@ function errorCopy(e) {
     case 'bad_key': return { msg: 'Claude didn\'t accept your API key. Check it in settings, then try again.', retry: true, settings: 'key' };
     case 'browser_blocked': return { msg: 'Your Claude API organisation doesn\'t allow keys to be used from an app like this one. Its settings in the Claude Console decide that.', retry: true };
     case 'no_credit': return { msg: 'Your Claude API account is out of credit or has reached the spending limit you set. Sort that out in the Claude Console, then try again.', retry: true };
-    case 'forbidden': return { msg: 'Your API key isn\'t allowed to use ' + currentModel().name + '. Pick the other model in settings, or check the key in the Claude Console.', retry: true, settings: 'model' };
-    case 'model_unavailable': return { msg: currentModel().name + ' isn\'t available to your API key. Pick the other model in settings, then try again.', retry: true, settings: 'model' };
+    case 'forbidden': return { msg: 'Your API key isn\'t allowed to use ' + currentModel().name + '. Pick another model in settings, or check the key in the Claude Console.', retry: true, settings: 'model' };
+    case 'model_unavailable': return { msg: currentModel().name + ' isn\'t available to your API key. Pick another model in settings, then try again.', retry: true, settings: 'model' };
     case 'offline': return { msg: 'You\'re offline. Reconnect, then try again.', retry: true };
     case 'overloaded': return { msg: 'Claude is overloaded right now. Give it a moment, then try again.', retry: true };
     case 'server': return { msg: 'Claude had a problem on its side. Try again.', retry: true };

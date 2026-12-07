@@ -2,7 +2,7 @@
    Everything the app is made of is fetched once and kept under one version name, so the app opens at once and without a connection.
    A new version is fetched whole in the background and takes over the next time the app is opened.
    Requests to Claude's API go straight to the network and are never touched or kept here. */
-const VERSION = 'fc391803e8be';
+const VERSION = 'a316acf9eb91';
 const CACHE = 'lemma-' + VERSION;
 const FILES = [
   "./",
